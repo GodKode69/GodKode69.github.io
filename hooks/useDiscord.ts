@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const discordId = "563396067341631499";
+const discordId = "1577030088808206376";
 const avatarCacheKey = "godkode.avatarCache";
 
 type DiscordActivity = {
