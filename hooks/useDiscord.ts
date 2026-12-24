@@ -43,7 +43,8 @@ function readAvatarCache(): { hash: string; url: string } | null {
     const raw = window.localStorage.getItem(avatarCacheKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (typeof parsed?.hash !== "string" || typeof parsed?.url !== "string") return null;
+    if (typeof parsed?.hash !== "string" || typeof parsed?.url !== "string")
+      return null;
     if (!parsed.url.startsWith("https://cdn.discordapp.com/")) return null;
     return parsed;
   } catch {
@@ -54,14 +55,13 @@ function readAvatarCache(): { hash: string; url: string } | null {
 function writeAvatarCache(hash: string, url: string) {
   try {
     window.localStorage.setItem(avatarCacheKey, JSON.stringify({ hash, url }));
-  } catch {
-  }
+  } catch {}
 }
 
 function parseLanyardData(data: any): DiscordData | null {
   if (!data) return null;
   const playingAct: DiscordActivity | undefined = data.activities?.find(
-    (a: DiscordActivity) => a.type === 0
+    (a: DiscordActivity) => a.type === 0,
   );
 
   const avatarHash: string | null = data.discord_user?.avatar ?? null;
@@ -72,7 +72,8 @@ function parseLanyardData(data: any): DiscordData | null {
   return {
     status: data.discord_status || "offline",
     username: data.discord_user?.username || "adhuraghav",
-    globalName: data.discord_user?.global_name || data.discord_user?.username || "Raghav",
+    globalName:
+      data.discord_user?.global_name || data.discord_user?.username || "Raghav",
     avatarUrl: cdnUrl,
     avatarHash,
     spotify: data.listening_to_spotify ? data.spotify : null,
@@ -80,7 +81,9 @@ function parseLanyardData(data: any): DiscordData | null {
   };
 }
 
-async function fetchLanyardHTTP(signal?: AbortSignal): Promise<DiscordData | null> {
+async function fetchLanyardHTTP(
+  signal?: AbortSignal,
+): Promise<DiscordData | null> {
   try {
     const res = await fetch(`https://api.lanyard.rest/v1/users/${discordId}`, {
       cache: "no-store",
@@ -147,15 +150,18 @@ export function useDiscord() {
                   ws.send(JSON.stringify({ op: 3 }));
                 }
               }, interval);
-            } else if (op === 0 && (t === "INIT_STATE" || t === "PRESENCE_UPDATE")) {
+            } else if (
+              op === 0 &&
+              (t === "INIT_STATE" || t === "PRESENCE_UPDATE")
+            ) {
               const parsed = parseLanyardData(d);
               if (mounted && parsed) {
-                if (parsed.avatarHash) writeAvatarCache(parsed.avatarHash, parsed.avatarUrl);
+                if (parsed.avatarHash)
+                  writeAvatarCache(parsed.avatarHash, parsed.avatarUrl);
                 setDiscord(parsed);
               }
             }
-          } catch {
-          }
+          } catch {}
         };
 
         ws.onopen = () => {
@@ -164,7 +170,7 @@ export function useDiscord() {
               JSON.stringify({
                 op: 2,
                 d: { subscribe_to_id: discordId },
-              })
+              }),
             );
           }
         };
@@ -219,7 +225,9 @@ export function useDiscord() {
     };
   }, []);
 
-  const statusLabel = discord ? statusLabels[discord.status] ?? discord.status : "";
+  const statusLabel = discord
+    ? (statusLabels[discord.status] ?? discord.status)
+    : "";
 
   return { discord, statusLabel };
 }
